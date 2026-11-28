@@ -1,0 +1,10 @@
+/* Entrada do Tailwind CSS v4 para a interface do EcoVira. */
+
+@import "tailwindcss";
+
+/* Locais onde o Tailwind procura classes utilitárias. */
+@source "../resources/templates/**/*.html";
+@source "../java/**/*.java";
+
+/* Para classes montadas dinamicamente (ex.: "bg-" + cor), declare-as aqui:
+   @source inline("bg-emerald-600 bg-red-600"); */
