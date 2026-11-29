@@ -11,7 +11,10 @@ cd ecovira
 Páginas e rotas disponíveis:
 
 - `/` — página inicial (Thymeleaf + Tailwind CSS);
-- `/ola` — endpoint de teste (`@RestController`).
+- `/cadastro` — formulário web de cadastro;
+- `/login` — formulário web de login;
+- `/ola` — endpoint de teste (`@RestController`);
+- `POST /api/usuarios/cadastro` e `POST /api/usuarios/login` — API REST de cadastro e login.
 
 ## Interface com Tailwind CSS
 
@@ -51,3 +54,61 @@ Aplique o fragmento no elemento raiz da página e defina um fragmento `conteudo`
 ```
 
 Veja `ecovira/src/main/resources/templates/index.html` como exemplo.
+
+## Cadastro e login
+
+### Pela interface web
+
+Com a aplicação rodando, acesse:
+
+- `http://localhost:8080/cadastro` — preencha nome, e-mail/usuário e senha. Após cadastrar, você é levado ao login com uma mensagem de sucesso;
+- `http://localhost:8080/login` — entre com e-mail/usuário e senha. No sucesso vai para a página inicial; se errar, volta ao formulário com uma mensagem de erro.
+
+Há links para as duas páginas na tela inicial. O controller web (`UsuarioWebController`) chama o **mesmo** `UsuarioService` usado pela API, então as regras não estão duplicadas.
+
+Antes de salvar ou buscar, o serviço remove espaços nas pontas e converte o e-mail/usuário para minúsculas. Assim, `" Ana@Ecovira.com "` e `"ana@ecovira.com"` são a mesma conta (também no cadastro duplicado). A senha é aparada, mas continua sensível a maiúsculas/minúsculas.
+
+### Pela API REST
+
+Implementação didática sem Spring Security: o serviço busca o usuário no H2 e compara a senha. As regras ficam em `UsuarioService`; o controller apenas traduz o resultado em status HTTP.
+
+```text
+model/Usuario.java              entidade JPA (tabela usuarios)
+repository/UsuarioRepository.java  consulta findByUsuario(...) gerada pelo Spring
+service/UsuarioService.java     cadastrar(...) e login(...)
+controller/UsuarioController.java     API: POST /api/usuarios/cadastro e /login
+controller/UsuarioWebController.java  páginas: GET/POST /cadastro e /login
+dto/CadastroUsuarioDto.java     nome, usuario e senha (obrigatórios)
+dto/LoginDto.java               usuario e senha (obrigatórios)
+```
+
+Exemplos com curl:
+
+```bash
+# Cadastro com sucesso -> 201 "Usuário cadastrado com sucesso."
+curl -i -X POST http://localhost:8080/api/usuarios/cadastro ^
+  -H "Content-Type: application/json" ^
+  -d "{\"nome\":\"Ana\",\"usuario\":\"ana@ecovira.com\",\"senha\":\"123456\"}"
+
+# E-mail/usuário repetido -> 409 "Já existe um usuário com esse e-mail/usuário."
+curl -i -X POST http://localhost:8080/api/usuarios/cadastro ^
+  -H "Content-Type: application/json" ^
+  -d "{\"nome\":\"Ana\",\"usuario\":\"ana@ecovira.com\",\"senha\":\"123456\"}"
+
+# Login com sucesso -> 200 "Login realizado com sucesso."
+curl -i -X POST http://localhost:8080/api/usuarios/login ^
+  -H "Content-Type: application/json" ^
+  -d "{\"usuario\":\"ana@ecovira.com\",\"senha\":\"123456\"}"
+
+# Senha ou usuário errados -> 401 "Usuário ou senha incorretos."
+curl -i -X POST http://localhost:8080/api/usuarios/login ^
+  -H "Content-Type: application/json" ^
+  -d "{\"usuario\":\"ana@ecovira.com\",\"senha\":\"errada\"}"
+
+# Campo obrigatório vazio -> 400 "Preencha todos os campos obrigatórios."
+curl -i -X POST http://localhost:8080/api/usuarios/login ^
+  -H "Content-Type: application/json" ^
+  -d "{\"usuario\":\"\",\"senha\":\"123456\"}"
+```
+
+Nenhuma dependência nova foi necessária: JPA, Validation, Web e H2 já estavam no `pom.xml`. Em um sistema real a senha deveria ser armazenada com hash; aqui ela fica em texto simples para manter o exemplo didático.
