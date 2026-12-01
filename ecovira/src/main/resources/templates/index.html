@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
+      th:replace="~{layout :: layout('Início', ~{::conteudo})}">
+<head>
+    <meta charset="UTF-8">
+    <title>EcoVira</title>
+</head>
+<body>
+<div th:fragment="conteudo">
+
+    <!-- HERO -->
+    <section class="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.15fr_.85fr] lg:gap-20">
+        <div>
+            <p class="mb-6 text-xs font-semibold uppercase tracking-[.25em] text-amber-700">Uma economia que circula</p>
+            <h1 class="font-serif text-4xl leading-[1.08] tracking-tight text-emerald-950 sm:text-5xl lg:text-6xl">
+                O que já existe<br>merece uma <em class="font-normal text-emerald-700">segunda vida.</em>
+            </h1>
+            <p class="mt-7 max-w-xl text-lg leading-relaxed text-stone-600">
+                No EcoVira, produtos usados em bom estado encontram novas pessoas. Você compra com consciência, troca sem dinheiro e doa para ganhar EcoCoins.
+            </p>
+
+            <!-- Mensagem de login/cadastro, quando houver. -->
+            <p th:if="${mensagem}" th:text="${mensagem}"
+               class="mt-6 rounded-lg bg-emerald-50 p-3 text-emerald-700"></p>
+
+            <div class="mt-9 flex flex-wrap items-center gap-5">
+                <a th:href="@{/login}" href="/login"
+                   class="rounded-full bg-emerald-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-900">Explorar produtos →</a>
+                <a href="#ecocoins" class="border-b border-amber-700 pb-1 text-sm font-medium text-amber-800 hover:text-amber-700">Quero doar e ganhar EcoCoins</a>
+            </div>
+            <p class="mt-10 flex items-center gap-3 text-sm text-stone-500">
+                <span class="h-px w-10 bg-stone-300" aria-hidden="true"></span>
+                Mais de 12 mil itens já saíram do armário e voltaram a circular.
+            </p>
+        </div>
+
+        <figure class="relative">
+            <div class="aspect-[4/5] overflow-hidden rounded-[2rem] bg-emerald-900/95 p-8 sm:p-10">
+                <svg viewBox="0 0 300 380" class="h-full w-full" role="img" aria-label="Ilustração de uma luminária de mesa envolvida por setas circulares, representando a segunda vida dos produtos">
+                    <circle cx="150" cy="190" r="120" fill="none" stroke="#a7f3d0" stroke-width="2" stroke-dasharray="6 10" opacity=".55"/>
+                    <path d="M150 70a120 120 0 0 1 104 60M254 190a120 120 0 0 1-48 96" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+                    <path d="m254 130 5-14 10 11M206 286l14 7-2 14" fill="none" stroke="#fcd34d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M120 165h60l-12-34h-36l-12 34Z" fill="#fef3c7"/>
+                    <path d="M150 165v105M110 270h80M128 270l-8 28h60l-8-28" fill="none" stroke="#fef3c7" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="150" cy="150" r="4" fill="#fcd34d"/>
+                </svg>
+            </div>
+            <figcaption class="mt-4 flex items-baseline justify-between gap-4 text-xs text-stone-500">
+                <span>01 — Objetos que voltam a ser usados</span>
+                <span>Recife, PE</span>
+            </figcaption>
+        </figure>
+    </section>
+
+    <!-- PILARES -->
+    <section id="pilares" class="border-y border-stone-200 bg-white">
+        <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+            <h2 class="font-serif text-3xl text-emerald-950 sm:text-4xl">Três formas de participar</h2>
+            <div class="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
+                <article th:each="pilar, i : ${pilares}" class="border-t border-emerald-800 pt-5">
+                    <span th:text="${i.count < 10 ? '0' + i.count : i.count}" class="text-xs font-semibold tracking-widest text-amber-700">01</span>
+                    <h3 th:text="${pilar.titulo}" class="mt-3 font-serif text-2xl text-emerald-950">Comprar</h3>
+                    <p th:text="${pilar.descricao}" class="mt-3 text-sm leading-relaxed text-stone-600">Peças revisadas e com história.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section id="como-funciona" class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+        <div class="grid gap-12 lg:grid-cols-[.8fr_1.2fr]">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[.25em] text-amber-700">O caminho</p>
+                <h2 class="mt-4 font-serif text-3xl leading-tight text-emerald-950 sm:text-4xl">Simples como emprestar um livro.</h2>
+                <p class="mt-5 max-w-sm text-stone-600">Quatro passos para tirar um produto da gaveta e colocá-lo de volta em uso.</p>
+            </div>
+            <ol class="relative space-y-9 border-l border-stone-300 pl-8 sm:pl-10">
+                <li th:each="passo : ${passos}" class="relative">
+                    <span th:text="${passo.numero}"
+                          class="absolute -left-[2.6rem] flex h-8 w-8 items-center justify-center rounded-full bg-emerald-900 text-xs font-semibold text-white sm:-left-[3.1rem]">1</span>
+                    <h3 th:text="${passo.titulo}" class="font-medium text-emerald-950">Escolha o item</h3>
+                    <p th:text="${passo.descricao}" class="mt-1 text-sm text-stone-600">Fotografe e publique.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ECOCOINS -->
+    <section id="ecocoins" class="bg-emerald-950 text-emerald-50">
+        <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+            <p class="text-xs font-semibold uppercase tracking-[.25em] text-emerald-300">Moeda própria</p>
+            <h2 class="mt-4 font-serif text-3xl text-white sm:text-4xl">EcoCoins: o valor que volta para você.</h2>
+            <div class="mt-12 grid gap-10 md:grid-cols-3 md:gap-6">
+                <div th:each="etapa : ${etapasEcoCoins}" class="border-t border-emerald-700 pt-5">
+                    <span th:text="${etapa.titulo}" class="font-serif text-3xl text-amber-300">Doe</span>
+                    <p th:text="${etapa.descricao}" class="mt-3 text-sm leading-relaxed text-emerald-100/80">Um item doado vira crédito.</p>
+                </div>
+            </div>
+            <p class="mt-12 rounded-xl border border-emerald-700 bg-emerald-900/40 p-5 text-sm text-emerald-100">
+                <strong class="text-white">Exemplo:</strong> doar uma bicicleta avaliada em 180 EcoCoins permite abater R$ 18,00 na compra de uma mesa usada.
+            </p>
+        </div>
+    </section>
+
+    <!-- PRODUTOS EM DESTAQUE -->
+    <section id="produtos" class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[.25em] text-amber-700">Seleção da semana</p>
+                <h2 class="mt-3 font-serif text-3xl text-emerald-950 sm:text-4xl">Já revisados, prontos para circular</h2>
+            </div>
+            <a th:href="@{/login}" href="/login" class="border-b border-emerald-800 pb-1 text-sm font-medium text-emerald-900 hover:text-emerald-700">Ver todos os produtos →</a>
+        </div>
+
+        <div class="mt-10 divide-y divide-stone-200 border-y border-stone-200">
+            <article th:each="produto : ${produtosDestaque}" class="grid items-center gap-4 py-6 sm:grid-cols-[88px_1fr_auto] sm:gap-6">
+                <div th:text="${produto.icone}" th:attr="aria-label=${produto.descricaoImagem}"
+                     class="flex h-20 w-20 items-center justify-center rounded-xl bg-amber-100 text-3xl" role="img">🚲</div>
+                <div>
+                    <h3 th:text="${produto.nome}" class="font-medium text-emerald-950">Bicicleta urbana Caloi 10</h3>
+                    <p class="mt-1 text-sm text-stone-500">
+                        <span th:text="${produto.local}">Recife, PE</span> · <span th:text="${produto.detalhes}">Como nova</span>
+                    </p>
+                </div>
+                <div class="flex items-center justify-between gap-6 sm:justify-end">
+                    <span th:text="${produto.preco}" class="font-serif text-xl text-emerald-950">R$ 480,00</span>
+                    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-900">+ <span th:text="${produto.ecoCoins}">120</span> EC</span>
+                    <a th:href="@{/login}" href="/login" class="text-sm text-amber-800 underline underline-offset-4">Ver</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section class="border-y border-stone-200 bg-white">
+        <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+            <h2 class="font-serif text-2xl text-emerald-950">Explore por categoria</h2>
+            <ul class="mt-6 flex flex-wrap gap-3 text-sm">
+                <li th:each="categoria : ${categorias}">
+                    <a th:href="@{/login}" href="/login" th:text="${categoria.nome}"
+                       class="inline-block rounded-full border border-stone-300 px-4 py-2 text-stone-700 hover:border-emerald-700 hover:text-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700">Casa e decoração</a>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- IMPACTO -->
+    <section id="impacto" class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+        <p class="text-xs font-semibold uppercase tracking-[.25em] text-amber-700">Números que importam</p>
+        <h2 class="mt-4 max-w-2xl font-serif text-3xl text-emerald-950 sm:text-4xl">Pequenas decisões, efeito coletivo.</h2>
+        <dl class="mt-10 grid gap-8 sm:grid-cols-3 sm:divide-x sm:divide-stone-200">
+            <div th:each="metrica : ${metricas}" class="sm:pr-8">
+                <dt th:text="${metrica.rotulo}" class="text-sm text-stone-500">Itens reaproveitados</dt>
+                <dd th:text="${metrica.valor}" class="mt-2 font-serif text-4xl text-emerald-900 sm:text-5xl">12.480</dd>
+            </div>
+        </dl>
+        <p class="mt-6 text-xs text-stone-400">Números ilustrativos usados como exemplo nesta página.</p>
+    </section>
+
+    <!-- DEPOIMENTO -->
+    <section class="bg-emerald-900/5">
+        <figure class="mx-auto max-w-3xl px-5 py-16 text-center sm:px-8">
+            <svg viewBox="0 0 24 24" class="mx-auto h-8 w-8 text-amber-600" fill="currentColor" aria-hidden="true"><path d="M7 7h4v4H7a3 3 0 0 0 3 3v2a5 5 0 0 1-5-5V7Zm8 0h4v4h-4a3 3 0 0 0 3 3v2a5 5 0 0 1-5-5V7Z"/></svg>
+            <blockquote th:text="${depoimento.texto}" class="mt-6 font-serif text-2xl leading-relaxed text-emerald-950 sm:text-3xl">
+                “Vendi a câmera que estava parada há quatro anos e ainda ganhei EcoCoins para comprar livros.”
+            </blockquote>
+            <figcaption class="mt-6 text-sm text-stone-600">
+                <span th:text="${depoimento.autor}">Marina Alves</span>
+                <span class="text-stone-400">· <span th:text="${depoimento.local}">Recife, PE</span></span>
+            </figcaption>
+        </figure>
+    </section>
+
+    <!-- CTA FINAL -->
+    <section class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+        <div class="rounded-3xl border border-emerald-200 bg-white p-8 text-center sm:p-14">
+            <h2 class="font-serif text-3xl text-emerald-950 sm:text-4xl">Tem algo parado em casa?</h2>
+            <p class="mx-auto mt-4 max-w-xl text-stone-600">Coloque em circulação. Você ganha espaço, outras pessoas ganham um bom produto e o planeta ganha uma pausa.</p>
+            <div class="mt-8 flex flex-wrap justify-center gap-4">
+                <a th:href="@{/cadastro}" href="/cadastro" class="rounded-full bg-emerald-900 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Quero doar</a>
+                <a th:href="@{/cadastro}" href="/cadastro" class="rounded-full border border-emerald-800 px-6 py-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-50">Quero trocar</a>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>
