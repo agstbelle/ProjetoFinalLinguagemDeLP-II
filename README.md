@@ -6,11 +6,11 @@ Projeto final da disciplina de Linguagem de Programação II (Atividade Unidade 
 
 ## Identificação do grupo
 
-| Integrante | Matrícula |
-|---|---|
-| Estevã José Lira da Silva | `PREENCHER` |
-| Marcus Vinicius de Oliveira | `PREENCHER` |
-| Maria Isabelle Pontes da Paixão | `PREENCHER` |
+| Integrante 
+|---|
+| Estevã José Lira da Silva 
+| Marcus Vinicius de Oliveira
+| Maria Isabelle Pontes da Paixão
 
 - **Repositório:** https://github.com/agstbelle/ProjetoFinalLinguagemDeLP-II
 - **Professor:** Jerffeson Gomes Dutra
@@ -53,7 +53,6 @@ A aplicação sobe em `http://localhost:8080`.
 | `/login` | Formulário web de login |
 | `POST /api/usuarios/cadastro` | API REST de cadastro |
 | `POST /api/usuarios/login` | API REST de login |
-| `/prototipos/index.html` | Protótipos visuais das páginas (3 direções de layout) |
 
 ### Regenerar o CSS (opcional)
 
@@ -74,7 +73,6 @@ npm run css:build
 - Normalização de e-mail/usuário (remoção de espaços e minúsculas) e bloqueio de cadastro duplicado.
 - Validação de campos obrigatórios com respostas HTTP adequadas (201, 400, 401 e 409).
 - Persistência com JPA e H2.
-- Protótipos de três direções visuais para home, login e cadastro.
 
 ### Em desenvolvimento / não implementado
 
