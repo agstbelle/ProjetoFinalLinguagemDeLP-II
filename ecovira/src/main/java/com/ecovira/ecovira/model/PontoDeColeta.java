@@ -10,7 +10,6 @@ import java.util.List;
 
 @Entity
 @Getter
-@Setter
 public class PontoDeColeta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,11 +30,7 @@ public class PontoDeColeta {
     @JoinColumn(name = "responsavel_ponto_id", nullable = false)
     private Pessoa responsavelPonto;
 
-    @OneToMany(mappedBy = "pontoColeta", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "pontoDeColeta", fetch = FetchType.LAZY)
     private List<Produto> produtos = new ArrayList<>();
-
-    @Version
-    @Setter(AccessLevel.NONE)
-    private Long version; //para controle de concorrência, já que o adm e o responsávelPonto tem o crud dos pontos
 
 }

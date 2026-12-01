@@ -1,6 +1,6 @@
 package com.ecovira.ecovira.model;
 
-public enum Status {
+public enum Condicao {
     NOVO,
     SEMINOVO,
     USADO,
