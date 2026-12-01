@@ -1,145 +1,226 @@
 # Projeto final da disciplina de Linguagem de programação II: EcoVira
 
-## Executando
+# EcoVira
 
-```bash
+Projeto final da disciplina de Linguagem de Programação II (Atividade Unidade 03), UFRN, Instituto Metrópole Digital, Bacharelado em Tecnologia da Informação.
+
+## Identificação do grupo
+
+| Integrante | Matrícula |
+|---|---|
+| Estevã José Lira da Silva | `PREENCHER` |
+| Marcus Vinicius de Oliveira | `PREENCHER` |
+| Maria Isabelle Pontes da Paixão | `PREENCHER` |
+
+- **Repositório:** https://github.com/agstbelle/ProjetoFinalLinguagemDeLP-II
+- **Professor:** Jerffeson Gomes Dutra
+
+## Sobre o projeto
+
+O EcoVira é um e-commerce sustentável que faz circular produtos usados em bom estado que estão parados nas casas das pessoas, combatendo o consumo excessivo e desnecessário.
+
+- **Comprar e vender:** produtos novos ou seminovos podem ser vendidos.
+- **Trocar:** usuários trocam produtos entre si, com o aceite das duas partes.
+- **Doar:** produtos usados ou usados com avarias só podem ser doados. O ponto de coleta avalia o produto e define quantas EcoCoins a doação vale.
+- **EcoCoins:** moeda própria da plataforma. É acumulada com doações aprovadas e pode ser usada como forma de pagamento (total ou parcial) na loja. Taxa fixa: 1 EcoCoin = R$ 1,00.
+
+## Tecnologias
+
+- Java e Spring Boot (Web, Data JPA, Validation)
+- Thymeleaf
+- Tailwind CSS v4
+- H2 Database
+- Maven (wrapper incluso)
+
+## Como executar
+
+Requisito: JDK instalado.
+
+```
 cd ecovira
 ./mvnw spring-boot:run      # Linux/macOS
 .\mvnw.cmd spring-boot:run  # Windows
 ```
 
-Páginas e rotas disponíveis:
+A aplicação sobe em `http://localhost:8080`.
 
-- `/` — página inicial editorial (Thymeleaf + Tailwind CSS): proposta de valor, pilares Comprar/Trocar/Doar, como funciona, EcoCoins, produtos, categorias, impacto e CTA;
+### Rotas disponíveis
 
-- `/cadastro` — formulário web de cadastro;
-- `/login` — formulário web de login;
-- `/ola` — endpoint de teste (`@RestController`);
-- `POST /api/usuarios/cadastro` e `POST /api/usuarios/login` — API REST de cadastro e login.
+| Rota | Descrição |
+|---|---|
+| `/` | Página inicial (proposta de valor, pilares Comprar/Trocar/Doar, como funciona, EcoCoins, produtos, categorias e impacto) |
+| `/cadastro` | Formulário web de cadastro |
+| `/login` | Formulário web de login |
+| `POST /api/usuarios/cadastro` | API REST de cadastro |
+| `POST /api/usuarios/login` | API REST de login |
+| `/prototipos/index.html` | Protótipos visuais das páginas (3 direções de layout) |
 
-## Interface com Tailwind CSS
+### Regenerar o CSS (opcional)
 
-A interface usa **Thymeleaf** e **Tailwind CSS v4**. O CSS é compilado localmente e servido pelo Spring Boot em `/css/tailwind.css`, sem depender de CDN em tempo de execução.
+O CSS já está versionado e a aplicação funciona sem Node. Para alterar estilos:
 
-### Estrutura
-
-- `ecovira/src/main/frontend/app.css` — entrada do Tailwind (`@import "tailwindcss"` e `@source` dos templates e classes Java);
-- `ecovira/src/main/resources/static/css/tailwind.css` — CSS gerado e versionado, para a aplicação funcionar sem Node;
-- `ecovira/src/main/resources/templates/layout.html` — layout base com o fragmento `layout(titulo, conteudo)`;
-- `ecovira/src/main/resources/templates/index.html` — página inicial de exemplo.
-
-### Gerando o CSS
-
-```bash
+```
 cd ecovira
 npm install
-npm run css:build   # gera o CSS minificado
-npm run css:watch   # recompila automaticamente ao editar os templates
+npm run css:build
 ```
 
-Sempre que forem usadas classes novas nos templates, rode `npm run css:build` e comite o CSS gerado. Classes montadas dinamicamente (por exemplo, `"bg-" + cor`) não são detectadas pelo Tailwind; nesse caso, declare-as explicitamente com `@source inline("...")` em `app.css`.
+## Estado atual do projeto
 
-### Usando o layout em uma nova página
+### Já implementado
 
-Aplique o fragmento no elemento raiz da página e defina um fragmento `conteudo`:
+- Interface web com Thymeleaf e Tailwind: página inicial, login e cadastro.
+- Cadastro e login de usuário (pela interface e pela API REST), com a lógica concentrada em `UsuarioService`.
+- Normalização de e-mail/usuário (remoção de espaços e minúsculas) e bloqueio de cadastro duplicado.
+- Validação de campos obrigatórios com respostas HTTP adequadas (201, 400, 401 e 409).
+- Persistência com JPA e H2.
+- Protótipos de três direções visuais para home, login e cadastro.
 
-```html
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
-      th:replace="~{layout :: layout('Título', ~{::conteudo})}">
-<body>
-    <div th:fragment="conteudo">
-        <!-- Conteúdo da página com classes Tailwind -->
-    </div>
-</body>
-</html>
+### Em desenvolvimento / não implementado
+
+O restante do domínio modelado no diagrama de classes (produtos, ecobag, vendas, formas de pagamento, doações, trocas, entregas e pontos de coleta) está **modelado, mas ainda não implementado no código**. Também estão pendentes:
+
+- Autenticação e autorização com Spring Security e 2 perfis. Hoje o login compara a senha diretamente, **sem Spring Security e sem hash**, e a senha é guardada em texto simples.
+- Páginas de produto e categoria. Os botões da página inicial apontam apenas para `/login` e `/cadastro`.
+- Exceções personalizadas para as regras de negócio do domínio.
+
+## Diagrama de classes (UML)
+
+![Diagrama de classes do EcoVira](docs/diagrama-classes.png)
+
+Principais decisões de modelagem:
+
+- **Polimorfismo 1, pagamento:** a interface `FormaPagamento` (`validar`, `processar`, `estornar`) é implementada por `PagamentoReais`, `PagamentoEcoCoins` e `PagamentoMisto`, cada uma com atributos e comportamentos próprios. `Venda` depende apenas da interface.
+- **Polimorfismo 2, entrega:** `Entrega` é especializada por `EntregaDomicilio` e `EntregaPontoColeta`.
+- **Estado dinâmico:** `Venda` (`pagar`, `enviar`, `entregar`, `cancelar`), além de `Doacao`, `Troca` e `Entrega`.
+- **Ecobag:** funciona como carrinho de compras e gera a `Venda` em `finalizarCompra()`.
+- **ProdutoVenda:** item da venda, que guarda o `valorUnitario` do momento da compra.
+
+## Regras de negócio
+
+Marcar com `[x]` as regras implementadas e deixar `[ ]` nas identificadas, mas não implementadas.
+
+### Pontos de coleta e perfis
+
+- [ ] Somente o administrador pode criar pontos de coleta.
+- [ ] Somente o administrador pode designar um responsável ao ponto de coleta.
+- [ ] Ponto de coleta inativo não recebe doações nem entregas.
+
+### Produtos
+
+- [ ] A venda só é válida para produtos avaliados como novos ou seminovos. Produtos usados ou usados com avarias só podem ser doados, e o ponto de coleta avalia quantas EcoCoins a doação vale.
+- [ ] O produto só é publicado com pelo menos uma imagem e em condição aceitável.
+- [ ] O mesmo produto não pode entrar duas vezes na ecobag, já que cada item é único.
+
+### Carteira e EcoCoins
+
+- [ ] Saldo insuficiente: o usuário não pode utilizar mais EcoCoins do que a carteira possui.
+- [ ] Pessoa inexistente: não permite acessar uma carteira vinculada a uma pessoa que não existe.
+- [ ] Carteira inexistente: não permite realizar operações sem uma carteira associada.
+- [ ] Existe uma taxa de conversão fixa (1 EcoCoin = R$ 1,00), usada para calcular o equivalente do produto.
+
+### Venda e pagamento
+
+- [ ] Venda cancelada devolve as EcoCoins e libera o produto.
+- [ ] `PagamentoReais`: a cobrança gerada expira após um tempo limite, e confirmar depois disso é recusado.
+- [ ] `PagamentoEcoCoins`: o `processar()` debita a carteira e o `estornar()` devolve exatamente o mesmo valor.
+- [ ] `PagamentoMisto`: `valorReal` + `valorEcoCoin` (convertido) tem de ser igual ao total da venda.
+- [ ] No estorno do pagamento misto, cada parte volta pelo seu caminho (reais pela cobrança, EcoCoins para a carteira).
+- [ ] O estorno só é possível antes da entrega concluída.
+
+### Doação
+
+- [ ] Só o responsável do ponto de coleta onde o produto foi entregue e os administradores podem aprovar ou rejeitar uma doação.
+- [ ] Responsáveis e administradores não podem aprovar uma doação feita por eles mesmos.
+- [ ] Doação aprovada ou rejeitada não pode mais ser alterada. A aprovação publica o produto como `DISPONIVEL` e o vincula ao ponto de coleta.
+
+### Troca
+
+- [ ] A troca só se conclui com o aceite das duas partes.
+- [ ] Para a troca, os dois produtos precisam estar `DISPONIVEL` e pertencer a pessoas diferentes.
+
+### Outras regras identificadas
+
+- [ ] Limite de itens por ecobag.
+- [ ] `finalizarCompra()` com ecobag vazia é recusada.
+- [ ] Venda não paga dentro do prazo é cancelada e libera os produtos.
+- [ ] Venda só pode ser cancelada enquanto estiver `PENDENTE` ou `PAGA`.
+- [ ] Doação gera EcoCoins conforme a condição do produto.
+- [ ] Trocas pendentes expiram e liberam os produtos reservados.
+- [ ] Entrega em ponto de coleta exige código de retirada.
+- [ ] Entrega em domicílio permite um número limitado de tentativas.
+- [ ] Conta bloqueada após tentativas de login falhas.
+- [ ] Pessoa com entrega ou troca em andamento não pode ser excluída.
+
+## Situações de risco
+
+### 1. Débito concorrente de EcoCoins
+
+- **Situação:** o mesmo usuário finaliza duas compras ao mesmo tempo, ambas pagas com EcoCoins.
+- **Problema:** `PagamentoEcoCoins.processar()` lê o saldo da `Carteira`, valida e só depois debita. Entre a verificação e a gravação, a segunda requisição também passa na validação.
+- **Impacto:** o saldo fica negativo e as duas vendas são confirmadas com mais EcoCoins do que o usuário possuía.
+- **Mitigação:** lock otimista (`@Version`) na `Carteira` e débito dentro de uma transação. A segunda gravação é recusada com `SaldoInsuficienteException`.
+- **Classes:** `Carteira`, `PagamentoEcoCoins`.
+
+### 2. Doação aprovada duas vezes
+
+- **Situação:** dois responsáveis do ponto de coleta (ou um duplo clique) aprovam a mesma doação.
+- **Problema:** `Doacao.aprovar()` não é idempotente e credita as EcoCoins a cada chamada.
+- **Impacto:** o doador recebe EcoCoins em duplicidade, o que infla a moeda e permite comprar produtos sem equivalente real.
+- **Mitigação:** a transição só é permitida a partir do estado `PENDENTE`. Uma segunda aprovação lança `TransicaoInvalidaException`, e o crédito é registrado com referência única à doação.
+- **Classes:** `Doacao`, `Carteira`.
+
+### 3. Aprovação da própria doação
+
+- **Situação:** um responsável de ponto de coleta (ou administrador) doa um produto e aprova a própria doação.
+- **Problema:** `Doacao.aprovar()` não compara quem aprova com quem doou.
+- **Impacto:** as EcoCoins são geradas sem avaliação independente do produto, abrindo espaço para fraude.
+- **Mitigação:** a aprovação é recusada com `AprovacaoNaoPermitidaException` quando aprovador e doador são a mesma pessoa. Outro responsável ou administrador precisa avaliar.
+- **Classes:** `Doacao`, `Pessoa`, `PontoDeColeta`.
+
+### 4. Compra paga e entrega que nunca acontece
+
+- **Situação:** o cliente paga a venda, mas o produto não chega.
+- **Problema:** `Venda.pagar()` muda o estado para pago e nada exige a confirmação de `Entrega`. A venda pode ficar parada indefinidamente.
+- **Impacto:** o cliente perde dinheiro ou EcoCoins sem receber o produto, e o estorno depende de intervenção manual.
+- **Mitigação:** a `Venda` só passa para `ENTREGUE` após a `Entrega` ser confirmada. Enquanto isso, `cancelar()` e o estorno do pagamento são permitidos, devolvendo reais e EcoCoins.
+- **Classes:** `Venda`, `Entrega`, `FormaPagamento`.
+
+### 5. Dois usuários finalizam a compra do mesmo produto único
+
+- **Situação:** dois usuários têm o mesmo produto na ecobag e finalizam a compra ao mesmo tempo.
+- **Problema:** `Ecobag.finalizarCompra()` verifica a disponibilidade e depois grava. Entre as duas etapas, a segunda requisição também passa na verificação.
+- **Impacto:** venda duplicada do mesmo item, e um dos clientes paga por um produto que não pode receber.
+- **Mitigação:** lock otimista com `@Version` em `Produto`. A segunda gravação é recusada com `ProdutoIndisponivelException`.
+- **Classes:** `Ecobag`, `Produto`, `Venda`.
+
+## Estrutura do projeto
+
+```
+ecovira/
+  src/main/java/.../
+    model/        entidades JPA (Usuario)
+    repository/   UsuarioRepository
+    service/      UsuarioService
+    controller/   UsuarioController (API) e UsuarioWebController (páginas)
+    dto/          CadastroUsuarioDto e LoginDto
+  src/main/resources/
+    templates/    páginas Thymeleaf (layout, index, login, cadastro)
+    static/       CSS gerado e protótipos
+  src/main/frontend/app.css   entrada do Tailwind
+  prototipos/                 protótipos visuais independentes
 ```
 
-Veja `ecovira/src/main/resources/templates/index.html` como exemplo.
+## Exemplos de uso da API
 
-## Cadastro e login
-
-### Pela interface web
-
-Com a aplicação rodando, acesse:
-
-- `http://localhost:8080/cadastro` — preencha nome, e-mail/usuário e senha. Após cadastrar, você é levado ao login com uma mensagem de sucesso;
-- `http://localhost:8080/login` — entre com e-mail/usuário e senha. No sucesso vai para a página inicial; se errar, volta ao formulário com uma mensagem de erro.
-
-Há links para as duas páginas na tela inicial. O controller web (`UsuarioWebController`) chama o **mesmo** `UsuarioService` usado pela API, então as regras não estão duplicadas.
-
-Antes de salvar ou buscar, o serviço remove espaços nas pontas e converte o e-mail/usuário para minúsculas. Assim, `" Ana@Ecovira.com "` e `"ana@ecovira.com"` são a mesma conta (também no cadastro duplicado). A senha é aparada, mas continua sensível a maiúsculas/minúsculas.
-
-### Página inicial
-
-A home usa o `HomeController` para entregar os dados de exemplo (produtos, categorias, métricas e depoimento). Quando existir cadastro de produtos no banco, basta trocar essas listas: os `th:each` do template não mudam.
-
-A direção visual escolhida foi o **protótipo A (editorial)**. As três versões comparadas ficam em `ecovira/prototipos/` e também são publicadas em `/prototipos/` para comparação rápida.
-
-Enquanto não existem páginas de produto/categoria, os CTAs da home apontam apenas para rotas reais: navegação e visualização ("Explorar produtos", "Ver todos os produtos", "Ver" e categorias) vão para `/login`; ações de doar/trocar vão para `/cadastro`. No cabeçalho, "Entrar" vai para `/login` e "Cadastrar" para `/cadastro`.
-
-### Login
-
-A página `/login` segue a direção C (impacto): fundo verde escuro, cartão de vidro e formulário enxuto. Não há depoimento nem métricas de exemplo; o conteúdo se limita ao formulário e à explicação dos pilares do EcoVira. O botão "Mostrar" alterna a visibilidade da senha sem enviar o formulário.
-
-### Cadastro
-
-A página `/cadastro` também segue a direção C (impacto): mesmo fundo verde escuro e cartão de vidro do login, com os três campos reais (`nome`, `usuario`, `senha`), mensagens de erro/sucesso e botão de mostrar/ocultar senha. A página é independente do `layout.html`, como o login.
-
-As três direções de cadastro usam os mesmos campos do formulário real. Todas têm botão de mostrar/ocultar senha, mensagens condicionais comentadas no padrão Thymeleaf e `action="/cadastro"`.
-
-### Protótipos
-
-Os protótipos são arquivos HTML independentes, com o CSS do Tailwind embutido. O seletor flutuante (ou as setas do teclado) alterna entre as três direções.
-
-Com a aplicação rodando, abra **http://localhost:8080/prototipos/index.html**. Sem o Spring, abra `ecovira/prototipos/index.html` direto no navegador.
-
-- **Home:** `prototipo-home-editorial.html`, `prototipo-home-marketplace.html`, `prototipo-home-impacto.html`.
-- **Login:** `prototipo-login-editorial.html`, `prototipo-login-marketplace.html`, `prototipo-login-impacto.html`.
-- **Cadastro:** `prototipo-cadastro-editorial.html`, `prototipo-cadastro-marketplace.html`, `prototipo-cadastro-impacto.html`.
-
-Os originais ficam em `ecovira/prototipos/`. As cópias publicadas pela aplicação ficam em `src/main/resources/static/prototipos/`; ao editar um protótipo, copie o arquivo para lá (e para `target/classes/static/prototipos/` se a aplicação estiver em execução).
-
-### Pela API REST
-
-Implementação didática sem Spring Security: o serviço busca o usuário no H2 e compara a senha. As regras ficam em `UsuarioService`; o controller apenas traduz o resultado em status HTTP.
-
-```text
-model/Usuario.java              entidade JPA (tabela usuarios)
-repository/UsuarioRepository.java  consulta findByUsuario(...) gerada pelo Spring
-service/UsuarioService.java     cadastrar(...) e login(...)
-controller/UsuarioController.java     API: POST /api/usuarios/cadastro e /login
-controller/UsuarioWebController.java  páginas: GET/POST /cadastro e /login
-dto/CadastroUsuarioDto.java     nome, usuario e senha (obrigatórios)
-dto/LoginDto.java               usuario e senha (obrigatórios)
 ```
+# Cadastro (201)
+curl -i -X POST http://localhost:8080/api/usuarios/cadastro \
+  -H "Content-Type: application/json" \
+  -d '{"nome":"Ana","usuario":"ana@ecovira.com","senha":"123456"}'
 
-Exemplos com curl:
-
-```bash
-# Cadastro com sucesso -> 201 "Usuário cadastrado com sucesso."
-curl -i -X POST http://localhost:8080/api/usuarios/cadastro ^
-  -H "Content-Type: application/json" ^
-  -d "{\"nome\":\"Ana\",\"usuario\":\"ana@ecovira.com\",\"senha\":\"123456\"}"
-
-# E-mail/usuário repetido -> 409 "Já existe um usuário com esse e-mail/usuário."
-curl -i -X POST http://localhost:8080/api/usuarios/cadastro ^
-  -H "Content-Type: application/json" ^
-  -d "{\"nome\":\"Ana\",\"usuario\":\"ana@ecovira.com\",\"senha\":\"123456\"}"
-
-# Login com sucesso -> 200 "Login realizado com sucesso."
-curl -i -X POST http://localhost:8080/api/usuarios/login ^
-  -H "Content-Type: application/json" ^
-  -d "{\"usuario\":\"ana@ecovira.com\",\"senha\":\"123456\"}"
-
-# Senha ou usuário errados -> 401 "Usuário ou senha incorretos."
-curl -i -X POST http://localhost:8080/api/usuarios/login ^
-  -H "Content-Type: application/json" ^
-  -d "{\"usuario\":\"ana@ecovira.com\",\"senha\":\"errada\"}"
-
-# Campo obrigatório vazio -> 400 "Preencha todos os campos obrigatórios."
-curl -i -X POST http://localhost:8080/api/usuarios/login ^
-  -H "Content-Type: application/json" ^
-  -d "{\"usuario\":\"\",\"senha\":\"123456\"}"
+# Login (200 em caso de sucesso, 401 se as credenciais estiverem erradas)
+curl -i -X POST http://localhost:8080/api/usuarios/login \
+  -H "Content-Type: application/json" \
+  -d '{"usuario":"ana@ecovira.com","senha":"123456"}'
 ```
-
-Nenhuma dependência nova foi necessária: JPA, Validation, Web e H2 já estavam no `pom.xml`. Em um sistema real a senha deveria ser armazenada com hash; aqui ela fica em texto simples para manter o exemplo didático.
