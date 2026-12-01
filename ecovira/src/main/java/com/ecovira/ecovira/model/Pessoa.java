@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "usuarios")
@@ -31,6 +30,7 @@ public class Pessoa {
     @Column(nullable = false, length = 60)
     private String senha;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Perfil perfil;
 
