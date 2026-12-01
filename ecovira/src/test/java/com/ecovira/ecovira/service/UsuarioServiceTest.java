@@ -10,7 +10,9 @@ import org.springframework.context.annotation.Import;
 
 import com.ecovira.ecovira.dto.CadastroUsuarioDto;
 import com.ecovira.ecovira.dto.LoginDto;
-import com.ecovira.ecovira.repository.UsuarioRepository;
+import com.ecovira.ecovira.model.Perfil;
+import com.ecovira.ecovira.model.Pessoa;
+import com.ecovira.ecovira.repository.PessoaRepository;
 
 // Testa as regras de cadastro/login com um banco H2 isolado (cada teste é desfeito no fim).
 @DataJpaTest
@@ -21,7 +23,7 @@ class UsuarioServiceTest {
     private UsuarioService service;
 
     @Autowired
-    private UsuarioRepository repository;
+    private PessoaRepository repository;
 
     @Test
     void loginDeveIgnorarEspacosEMaiusculasNoUsuario() {
@@ -31,6 +33,10 @@ class UsuarioServiceTest {
         boolean resultado = service.login(new LoginDto("  ANA@EXEMPLO.COM  ", "senha123"));
 
         assertThat(resultado).isTrue();
+        Pessoa pessoa = repository.findByEmail("ana@exemplo.com").orElseThrow();
+        assertThat(pessoa.getEmail()).isEqualTo("ana@exemplo.com");
+        assertThat(pessoa.getPerfil()).isEqualTo(Perfil.USUARIO);
+        assertThat(pessoa.getCarteira()).isNotNull();
     }
 
     @Test
