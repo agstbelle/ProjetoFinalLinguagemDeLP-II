@@ -33,7 +33,8 @@ public class UsuarioController {
             service.cadastrar(dados);
             return ResponseEntity.status(HttpStatus.CREATED).body("Usuário cadastrado com sucesso.");
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("Já existe um usuário com esse e-mail/usuário.");
         }
     }
 
