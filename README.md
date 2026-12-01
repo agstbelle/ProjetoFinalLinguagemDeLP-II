@@ -10,7 +10,8 @@ cd ecovira
 
 Páginas e rotas disponíveis:
 
-- `/` — página inicial (Thymeleaf + Tailwind CSS);
+- `/` — página inicial editorial (Thymeleaf + Tailwind CSS): proposta de valor, pilares Comprar/Trocar/Doar, como funciona, EcoCoins, produtos, categorias, impacto e CTA;
+
 - `/cadastro` — formulário web de cadastro;
 - `/login` — formulário web de login;
 - `/ola` — endpoint de teste (`@RestController`);
@@ -67,6 +68,36 @@ Com a aplicação rodando, acesse:
 Há links para as duas páginas na tela inicial. O controller web (`UsuarioWebController`) chama o **mesmo** `UsuarioService` usado pela API, então as regras não estão duplicadas.
 
 Antes de salvar ou buscar, o serviço remove espaços nas pontas e converte o e-mail/usuário para minúsculas. Assim, `" Ana@Ecovira.com "` e `"ana@ecovira.com"` são a mesma conta (também no cadastro duplicado). A senha é aparada, mas continua sensível a maiúsculas/minúsculas.
+
+### Página inicial
+
+A home usa o `HomeController` para entregar os dados de exemplo (produtos, categorias, métricas e depoimento). Quando existir cadastro de produtos no banco, basta trocar essas listas: os `th:each` do template não mudam.
+
+A direção visual escolhida foi o **protótipo A (editorial)**. As três versões comparadas ficam em `ecovira/prototipos/` e também são publicadas em `/prototipos/` para comparação rápida.
+
+Enquanto não existem páginas de produto/categoria, os CTAs da home apontam apenas para rotas reais: navegação e visualização ("Explorar produtos", "Ver todos os produtos", "Ver" e categorias) vão para `/login`; ações de doar/trocar vão para `/cadastro`. No cabeçalho, "Entrar" vai para `/login` e "Cadastrar" para `/cadastro`.
+
+### Login
+
+A página `/login` segue a direção C (impacto): fundo verde escuro, cartão de vidro e formulário enxuto. Não há depoimento nem métricas de exemplo; o conteúdo se limita ao formulário e à explicação dos pilares do EcoVira. O botão "Mostrar" alterna a visibilidade da senha sem enviar o formulário.
+
+### Cadastro
+
+A página `/cadastro` também segue a direção C (impacto): mesmo fundo verde escuro e cartão de vidro do login, com os três campos reais (`nome`, `usuario`, `senha`), mensagens de erro/sucesso e botão de mostrar/ocultar senha. A página é independente do `layout.html`, como o login.
+
+As três direções de cadastro usam os mesmos campos do formulário real. Todas têm botão de mostrar/ocultar senha, mensagens condicionais comentadas no padrão Thymeleaf e `action="/cadastro"`.
+
+### Protótipos
+
+Os protótipos são arquivos HTML independentes, com o CSS do Tailwind embutido. O seletor flutuante (ou as setas do teclado) alterna entre as três direções.
+
+Com a aplicação rodando, abra **http://localhost:8080/prototipos/index.html**. Sem o Spring, abra `ecovira/prototipos/index.html` direto no navegador.
+
+- **Home:** `prototipo-home-editorial.html`, `prototipo-home-marketplace.html`, `prototipo-home-impacto.html`.
+- **Login:** `prototipo-login-editorial.html`, `prototipo-login-marketplace.html`, `prototipo-login-impacto.html`.
+- **Cadastro:** `prototipo-cadastro-editorial.html`, `prototipo-cadastro-marketplace.html`, `prototipo-cadastro-impacto.html`.
+
+Os originais ficam em `ecovira/prototipos/`. As cópias publicadas pela aplicação ficam em `src/main/resources/static/prototipos/`; ao editar um protótipo, copie o arquivo para lá (e para `target/classes/static/prototipos/` se a aplicação estiver em execução).
 
 ### Pela API REST
 

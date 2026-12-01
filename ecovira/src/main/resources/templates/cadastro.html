@@ -1,47 +1,173 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR"
-      th:replace="~{layout :: layout('Cadastro', ~{::conteudo})}">
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <title>Cadastro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar conta · EcoVira</title>
+    <link rel="stylesheet" th:href="@{/css/tailwind.css}">
 </head>
-<body>
-    <div th:fragment="conteudo">
-        <div class="mx-auto max-w-md">
-            <h1 class="mb-6 text-2xl font-bold text-emerald-800">Criar conta</h1>
+<body class="min-h-screen bg-emerald-950 text-emerald-50 antialiased selection:bg-lime-200 selection:text-emerald-950">
 
-            <p th:if="${mensagem}" th:text="${mensagem}"
-               class="mb-4 rounded-lg bg-emerald-50 p-3 text-emerald-700"></p>
-            <p th:if="${erro}" th:text="${erro}"
-               class="mb-4 rounded-lg bg-red-50 p-3 text-red-700"></p>
+    <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-emerald-950">Pular para o conteúdo</a>
 
-            <form th:action="@{/cadastro}" method="post"
-                  class="space-y-4 rounded-2xl bg-white p-8 shadow-sm">
-                <label class="block">
-                    <span class="text-sm font-semibold text-stone-700">Nome</span>
-                    <input type="text" name="nome" required
-                           class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2">
-                </label>
-                <label class="block">
-                    <span class="text-sm font-semibold text-stone-700">E-mail ou usuário</span>
-                    <input type="text" name="usuario" required
-                           class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2">
-                </label>
-                <label class="block">
-                    <span class="text-sm font-semibold text-stone-700">Senha</span>
-                    <input type="password" name="senha" required
-                           class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2">
-                </label>
-                <button type="submit"
-                        class="w-full rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white hover:bg-emerald-800">
-                    Cadastrar
-                </button>
-            </form>
+    <!-- Cabeçalho enxuto: mantém a página focada no cadastro. -->
+    <header class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-8">
+        <a th:href="@{/}" href="/" aria-label="EcoVira, página inicial"
+           class="flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime-300">
+            <svg viewBox="0 0 40 40" class="h-9 w-9 text-lime-300" role="img" aria-label="Símbolo de circulação: setas em círculo ao redor de uma folha">
+                <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".45"/>
+                <path d="M20 6a14 14 0 0 1 13 9M34 20a14 14 0 0 1-9 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M20 30c-6-1-9-5-9-11 6 0 10 3 10 9M20 30c1-6 4-9 10-10-1 6-4 9-10 10Z" fill="currentColor" opacity=".9"/>
+            </svg>
+            <span class="font-serif text-2xl tracking-tight text-white">EcoVira</span>
+        </a>
 
-            <p class="mt-4 text-sm text-stone-600">
-                Já tem conta? <a th:href="@{/login}" class="text-emerald-700 underline">Entrar</a>
-            </p>
+        <div class="flex items-center gap-4">
+            <a th:href="@{/login}" href="/login"
+               class="text-sm text-emerald-100/70 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">Já tenho conta</a>
+            <span class="hidden rounded-full border border-lime-300/40 px-4 py-2 text-xs font-semibold text-lime-200 sm:inline">Cadastro gratuito</span>
         </div>
-    </div>
+    </header>
+
+    <main id="conteudo" class="mx-auto grid max-w-6xl items-start gap-12 px-5 pb-16 pt-4 sm:px-8 lg:grid-cols-[1.02fr_.98fr] lg:gap-16 lg:pb-24">
+
+        <!-- Apresentação: identidade e pilares, sem depoimentos ou métricas inventadas. -->
+        <section aria-labelledby="cadastro-titulo" class="relative">
+            <div aria-hidden="true" class="pointer-events-none absolute -left-24 -top-20 h-72 w-72 rounded-full bg-emerald-700/40 blur-3xl"></div>
+
+            <div class="relative">
+                <p class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[.25em] text-lime-300">
+                    <span class="h-px w-8 bg-lime-300" aria-hidden="true"></span>
+                    Entre no ciclo
+                </p>
+
+                <h1 id="cadastro-titulo" class="mt-5 max-w-xl font-serif text-4xl leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+                    Toda conta nova é um produto a menos parado.
+                </h1>
+
+                <p class="mt-6 max-w-lg text-base leading-relaxed text-emerald-100/75">
+                    Cadastre-se para comprar, trocar e doar com quem também prefere manter as coisas em movimento.
+                </p>
+
+                <ul class="mt-10 max-w-lg space-y-5">
+                    <li class="flex gap-4">
+                        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-lime-300/40 bg-lime-300/10 text-lime-300" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 7h12a4 4 0 0 1 4 4v1"/><path d="m17 9 3 3-3 3"/><path d="M20 17H8a4 4 0 0 1-4-4v-1"/><path d="m7 15-3-3 3-3"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-semibold text-white">Compre, troque ou doe</h2>
+                            <p class="mt-1 text-sm leading-relaxed text-emerald-100/70">Três formas de dar um novo destino a um produto usado em bom estado.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-lime-300/40 bg-lime-300/10 text-lime-300" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.2c0-1 1.1-1.7 2.5-1.7s2.5.7 2.5 1.7-1.1 1.7-2.5 1.7-2.5.7-2.5 1.7 1.1 1.7 2.5 1.7 2.5-.7 2.5-1.7"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-semibold text-white">EcoCoins por doação</h2>
+                            <p class="mt-1 text-sm leading-relaxed text-emerald-100/70">Créditos para abater em compras futuras quando você doa um item.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-4">
+                        <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-lime-300/40 bg-lime-300/10 text-lime-300" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3 5 6v6c0 4.2 2.8 7.6 7 9 4.2-1.4 7-4.8 7-9V6l-7-3"/><path d="m9 12 2 2 4-4"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-semibold text-white">Revisão antes de anunciar</h2>
+                            <p class="mt-1 text-sm leading-relaxed text-emerald-100/70">A equipe confere qualidade, higienização e segurança dos itens.</p>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="mt-10 rounded-2xl border border-white/10 bg-white/5 p-5">
+                    <p class="text-sm leading-relaxed text-emerald-100/80">
+                        <span class="font-semibold text-white">Sem taxa para começar.</span>
+                        Você cria a conta, anuncia o que já tem e decide se quer vender, trocar ou doar.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formulário real de cadastro. -->
+        <section aria-labelledby="form-titulo" class="relative">
+            <div aria-hidden="true" class="absolute inset-0 -m-3 rounded-[2rem] border border-white/5"></div>
+            <div class="relative rounded-3xl border border-white/15 bg-white/10 p-7 shadow-2xl shadow-emerald-950/60 backdrop-blur sm:p-10">
+                <p class="text-xs font-semibold uppercase tracking-[.2em] text-lime-300">Primeiro passo</p>
+                <h2 id="form-titulo" class="mt-2 font-serif text-3xl text-white">Criar sua conta</h2>
+                <p class="mt-2 text-sm text-emerald-100/70">Preencha os três campos para entrar no ciclo.</p>
+
+                <p th:if="${erro}" th:text="${erro}" role="alert"
+                   class="mt-6 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-sm font-medium text-amber-100"></p>
+                <p th:if="${mensagem}" th:text="${mensagem}" role="status"
+                   class="mt-6 rounded-xl border border-lime-300/40 bg-lime-300/10 px-4 py-3 text-sm font-medium text-lime-100"></p>
+
+                <form th:action="@{/cadastro}" method="post" class="mt-7 space-y-5">
+                    <div>
+                        <label for="nome" class="block text-xs font-semibold uppercase tracking-[.15em] text-emerald-100/80">Nome</label>
+                        <input id="nome" name="nome" type="text" autocomplete="name" required
+                               placeholder="Seu nome"
+                               class="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-emerald-200/40 focus:border-lime-300 focus:outline-none focus:ring-2 focus:ring-lime-300/40">
+                    </div>
+
+                    <div>
+                        <label for="usuario" class="block text-xs font-semibold uppercase tracking-[.15em] text-emerald-100/80">E-mail ou usuário</label>
+                        <input id="usuario" name="usuario" type="text" autocomplete="username" required
+                               placeholder="voce@exemplo.com"
+                               class="mt-2 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm text-white placeholder:text-emerald-200/40 focus:border-lime-300 focus:outline-none focus:ring-2 focus:ring-lime-300/40">
+                    </div>
+
+                    <div>
+                        <label for="senha" class="block text-xs font-semibold uppercase tracking-[.15em] text-emerald-100/80">Senha</label>
+                        <div class="relative mt-2">
+                            <input id="senha" name="senha" type="password" autocomplete="new-password" required
+                                   placeholder="Crie uma senha"
+                                   class="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 pr-24 text-sm text-white placeholder:text-emerald-200/40 focus:border-lime-300 focus:outline-none focus:ring-2 focus:ring-lime-300/40">
+                            <button id="mostrar-senha" type="button" aria-controls="senha" aria-pressed="false"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold uppercase tracking-wide text-lime-300 hover:text-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">Mostrar</button>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full rounded-xl bg-lime-300 px-5 py-3.5 text-sm font-bold text-emerald-950 transition hover:bg-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">
+                        Criar conta
+                    </button>
+                </form>
+
+                <p class="mt-6 text-center text-sm text-emerald-100/70">
+                    Já participa?
+                    <a th:href="@{/login}" href="/login"
+                       class="font-semibold text-lime-300 underline underline-offset-4 hover:text-lime-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">Entrar</a>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-white/10">
+        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 text-xs text-emerald-200/60 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+            <p><span class="font-serif text-base text-white">EcoVira</span> · circulação consciente de produtos usados em bom estado.</p>
+            <nav aria-label="Rodapé" class="flex flex-wrap gap-5">
+                <a th:href="@{/}" href="/" class="hover:text-white">Início</a>
+                <a th:href="@{/login}" href="/login" class="hover:text-white">Entrar</a>
+            </nav>
+        </div>
+    </footer>
+
+    <script>
+        // Mostra/oculta a senha sem tirar o foco do formulário.
+        var senha = document.getElementById('senha');
+        var botaoSenha = document.getElementById('mostrar-senha');
+        botaoSenha.addEventListener('click', function () {
+            var visivel = senha.type === 'text';
+            senha.type = visivel ? 'password' : 'text';
+            botaoSenha.setAttribute('aria-pressed', String(!visivel));
+            botaoSenha.textContent = visivel ? 'Mostrar' : 'Ocultar';
+        });
+    </script>
 </body>
 </html>
