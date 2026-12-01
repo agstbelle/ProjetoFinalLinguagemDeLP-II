@@ -1,8 +1,8 @@
 
 package com.ecovira.ecovira.service;
 
+import java.util.List;
 import org.springframework.stereotype.Service;
-
 import com.ecovira.ecovira.repository.PessoaRepository;
 import com.ecovira.ecovira.repository.CarteiraRepository;
 import com.ecovira.ecovira.repository.TransacaoCreditoRepository;
@@ -31,7 +31,8 @@ public class CarteiraService {
         this.transacaoCreditoRepository = transacaoCreditoRepository;
     }
 
-@Transactional
+    //Adicionar créditos à carteira de uma pessoa e registrar a transação no histórico.
+    @Transactional
 public void adicionarCreditos(Long pessoaId, long quantidade, String descricao) {
 
     // Valida a quantidade
@@ -105,6 +106,40 @@ public void utilizarCreditos(Long pessoaId, long quantidade, String descricao) {
 }
 
 
+//consultar histórico de transações.
+@Transactional(readOnly = true)
+public List<TransacaoCredito> consultarHistorico(Long pessoaId) {
 
+ Pessoa pessoa = pessoaRepository.findById(pessoaId)
+    .orElseThrow(() -> new IllegalArgumentException("Pessoa não encontrada."));
+
+    Carteira carteira = pessoa.getCarteira();    
+
+    if (carteira == null) {
+        throw new IllegalArgumentException("Pessoa não possui carteira.");
+          
+    }
+    return transacaoCreditoRepository.findByCarteiraIdOrderByDataHoraDesc(carteira.getId());
+}
+
+//Consultar saldo da carteira de uma pessoa.
+@Transactional(readOnly = true)
+//busca a pessoa pelo id, verifica se ela possui uma carteira e retorna o saldo da carteira.
+public long consultarSaldo(Long pessoaId) {
+    Pessoa pessoa = pessoaRepository.findById(pessoaId)
+        .orElseThrow(() -> new IllegalArgumentException(
+            "Pessoa não encontrada."
+        ));
+//busca a carteira da pessoa
+    Carteira carteira = pessoa.getCarteira();
+//verifica se a carteira é nula, caso seja lança uma exceção
+    if (carteira == null) {
+        throw new IllegalArgumentException(
+            "Pessoa não possui carteira."
+        );
+    }
+
+    return carteira.consultarSaldo();
+}
     
 }
