@@ -1,0 +1,13 @@
+{
+  "name": "ecovira-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build do CSS do Tailwind para a interface do EcoVira",
+  "scripts": {
+    "css:build": "tailwindcss -i ./src/main/frontend/app.css -o ./src/main/resources/static/css/tailwind.css --minify",
+    "css:watch": "tailwindcss -i ./src/main/frontend/app.css -o ./src/main/resources/static/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5"
+  }
+}

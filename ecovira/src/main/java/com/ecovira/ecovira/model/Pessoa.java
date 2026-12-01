@@ -45,4 +45,13 @@ public class Pessoa {
     @Column(name = "foto_perfil")
     private String fotoPerfil;
 
+    public Pessoa(String nome, String email, String senha) {
+        this.nome = nome;
+        this.email = email;
+        this.senha = senha;
+        this.celular = "";
+        this.perfil = Perfil.USUARIO;
+        this.carteira = new Carteira();
+    }
+
 }
